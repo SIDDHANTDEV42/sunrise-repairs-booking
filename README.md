@@ -3,7 +3,7 @@
 A mobile-first (`360px`) appliance repair booking page for **Sunrise Repairs** (a made-up shop in Pune), built with React, Vite, TypeScript, Tailwind CSS v4, and `lucide-react`.
 
 ## 1. Live Demo
-[PASTE VERCEL LINK HERE]
+[Sunrise-Repairs-Booking](https://sunrise-repairs-booking.vercel.app/)
 
 ## 2. Walkthrough Video (2–3 min)
 [PASTE UNLISTED YOUTUBE OR GOOGLE DRIVE LINK HERE]
