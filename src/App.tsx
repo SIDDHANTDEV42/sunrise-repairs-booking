@@ -1,20 +1,85 @@
-import { Sun } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Header } from './components/Header'
+import { ServicePicker } from './components/ServicePicker'
+import { fetchSlots } from './lib/slotsApi'
+import type { SlotsResponse } from './types/booking'
 
 function App() {
+  const [data, setData] = useState<SlotsResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
+
+  const loadData = useCallback(async (isActive: () => boolean = () => true) => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const response = await fetchSlots()
+      if (!isActive()) return
+
+      setData(response)
+      setSelectedServiceId((current) => current ?? response.services[0]?.id ?? null)
+    } catch (err) {
+      if (!isActive()) return
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not load services and time slots. Please try again.',
+      )
+    } finally {
+      if (isActive()) {
+        setLoading(false)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    void loadData(() => active)
+    return () => {
+      active = false
+    }
+  }, [loadData])
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="w-full rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFF7ED]">
-          <Sun className="h-7 w-7 text-[#EA580C]" aria-hidden="true" />
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#1E3A8A]">
-          Sunrise Repairs
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Appliance repair booking in Pune — setup complete.
-        </p>
+    <div className="min-h-screen w-full bg-[#F8FAFC]">
+      <div className="mx-auto min-h-screen w-full max-w-[420px] bg-[#F8FAFC]">
+        <Header visitFee={data?.visitFee} />
+        <main className="space-y-6 px-4 py-5">
+          {loading && (
+            <p className="text-sm text-[#475569]" role="status">
+              Loading services and time slots…
+            </p>
+          )}
+
+          {!loading && error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] p-4"
+            >
+              <p className="text-sm font-medium text-[#DC2626]">{error}</p>
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                className="mt-3 min-h-[48px] w-full rounded-lg bg-[#DC2626] px-4 text-sm font-semibold text-white cursor-pointer"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && data && (
+            <ServicePicker
+              services={data.services}
+              selectedServiceId={selectedServiceId}
+              onSelect={setSelectedServiceId}
+            />
+          )}
+        </main>
       </div>
-    </main>
+    </div>
   )
 }
 
