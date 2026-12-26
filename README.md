@@ -6,7 +6,7 @@ A mobile-first (`360px`) appliance repair booking page for **Sunrise Repairs** (
 [Sunrise-Repairs-Booking](https://sunrise-repairs-booking.vercel.app/)
 
 ## 2. Walkthrough Video (2–3 min)
-[PASTE UNLISTED YOUTUBE OR GOOGLE DRIVE LINK HERE]
+[WALKTHROUUGH VIDEO](https://drive.google.com/file/d/1o60b4nyqHajGInp1JxlFLAwfNcKwO5R4/view?usp=drive_link)
 
 ## 3. How to Run Locally
 
@@ -52,7 +52,7 @@ A single-page, mobile-first (`360px` wide, zero horizontal scroll) booking flow 
 - **Slot Just Taken:** Powered by a deterministic `sessionStorage` counter (`sr_confirm_count`) on **Confirm Booking** (`600ms` simulated check). It triggers on the **1st** booking attempt, then the **5th**, **9th**, and so on—immediately marking that slot as **Booked** (disabled), showing an amber `role="alert"` banner, scrolling and moving focus to the banner, and preserving the customer's typed **Name**, **Phone Number**, selected service, and selected day. *(If that was the last free slot on the day, the empty-day card appears automatically.)*
 
 ## 5. Time Spent
-[FILL IN ACTUAL HOURS, e.g., ~3.5 hours]
+Time Spent: ~3.5 hours on the timer (~2.5 hours for staged development, manual 360px/keyboard testing, bug fixes, and Vercel deployment; ~1 hour for the walkthrough video and documentation), plus ~1 hour of upfront UI/architecture planning before starting.
 
 ## 6. What I Left Out (Honest List)
 
