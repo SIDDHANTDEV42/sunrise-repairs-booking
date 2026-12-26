@@ -23,7 +23,7 @@ export function BookingConfirmation({
   const cardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    cardRef.current?.focus()
+    cardRef.current?.focus({ preventScroll: true })
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     cardRef.current?.scrollIntoView({
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
@@ -95,7 +95,7 @@ export function BookingConfirmation({
             <dt className="shrink-0 font-medium text-[#64748B]">{row.label}</dt>
             <dd
               className={[
-                'text-right font-semibold',
+                'min-w-0 break-words text-right font-semibold',
                 row.accent ? 'tabular-nums text-[#1E3A8A]' : 'text-[#0F172A]',
               ].join(' ')}
             >

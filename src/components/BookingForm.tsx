@@ -24,7 +24,7 @@ interface ValidationErrors {
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/
 
 function normalizePhoneDigits(raw: string): string {
-  return raw.replace(/\D/g, '')
+  return raw.replace(/\D/g, '').slice(0, 10)
 }
 
 function validateFields(name: string, phone: string): ValidationErrors {
@@ -69,9 +69,10 @@ export function BookingForm({
   }
 
   const handlePhoneChange = (value: string) => {
-    onPhoneChange(value)
+    const digitsOnly = normalizePhoneDigits(value)
+    onPhoneChange(digitsOnly)
     if (hasAttemptedSubmit && errors.phone) {
-      const next = validateFields(name, value)
+      const next = validateFields(name, digitsOnly)
       setErrors((prev) => ({ ...prev, phone: next.phone }))
     }
   }
@@ -189,10 +190,11 @@ export function BookingForm({
                 name="phone"
                 type="tel"
                 inputMode="numeric"
+                maxLength={10}
                 autoComplete="tel-national"
                 value={phone}
                 onChange={(event) => handlePhoneChange(event.target.value)}
-                placeholder="98765 43210"
+                placeholder="9876543210"
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? 'customer-phone-error' : undefined}
                 className="h-full w-full min-w-0 bg-transparent px-3.5 text-[16px] text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:outline-none"

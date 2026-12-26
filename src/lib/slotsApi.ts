@@ -41,22 +41,14 @@ function generateBookingId(): string {
   return `#SR-${number}`
 }
 
-export interface FetchSlotsOptions {
-  forceFail?: boolean
-}
-
-export interface ConfirmSlotOptions {
-  forceTaken?: boolean
-}
-
 /**
  * Loads service and time-slot data from the local JSON fixture.
  * Simulates a 1000ms network round trip and a ~25% failure rate.
  */
-export async function fetchSlots(options?: FetchSlotsOptions): Promise<SlotsResponse> {
+export async function fetchSlots(): Promise<SlotsResponse> {
   await delay(1000)
 
-  if (options?.forceFail || Math.random() < 0.25) {
+  if (Math.random() < 0.25) {
     throw new Error('Could not load available time slots. Please check your connection and try again.')
   }
 
@@ -67,13 +59,10 @@ export async function fetchSlots(options?: FetchSlotsOptions): Promise<SlotsResp
  * Confirms a customer booking for the given slot ID.
  * Simulates a 600ms server check and a ~25% race-condition conflict rate.
  */
-export async function confirmSlotBooking(
-  slotId: string,
-  options?: ConfirmSlotOptions,
-): Promise<string> {
+export async function confirmSlotBooking(slotId: string): Promise<string> {
   await delay(600)
 
-  if (options?.forceTaken || Math.random() < 0.25) {
+  if (Math.random() < 0.25) {
     throw new SlotTakenError(slotId)
   }
 

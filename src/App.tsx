@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookingConfirmation } from './components/BookingConfirmation'
 import { BookingForm } from './components/BookingForm'
 import { DayTabs } from './components/DayTabs'
-import { DemoControls } from './components/DemoControls'
 import { EmptyDayCard } from './components/EmptyDayCard'
 import { Header } from './components/Header'
 import { ServicePicker } from './components/ServicePicker'
@@ -12,7 +11,7 @@ import { SlotsErrorCard } from './components/SlotsErrorCard'
 import { SlotsSkeleton } from './components/SlotsSkeleton'
 import { formatTime12Hour } from './lib/formatters'
 import { confirmSlotBooking, fetchSlots, isSlotTakenError } from './lib/slotsApi'
-import type { BookingDetails, DemoOverrides, SlotsResponse } from './types/booking'
+import type { BookingDetails, SlotsResponse } from './types/booking'
 
 function App() {
   const [data, setData] = useState<SlotsResponse | null>(null)
@@ -28,27 +27,16 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [takenSlotTime, setTakenSlotTime] = useState<string | null>(null)
   const [booking, setBooking] = useState<BookingDetails | null>(null)
-  const [demoOverrides, setDemoOverrides] = useState<DemoOverrides>({
-    forceLoadError: false,
-    forceSlotTaken: false,
-  })
 
   const slotTakenBannerRef = useRef<HTMLDivElement>(null)
-  const demoOverridesRef = useRef<DemoOverrides>(demoOverrides)
-  demoOverridesRef.current = demoOverrides
 
   const loadData = useCallback(async (isActive: () => boolean = () => true) => {
-    const forceFail = demoOverridesRef.current.forceLoadError
-    if (forceFail) {
-      setDemoOverrides((prev) => ({ ...prev, forceLoadError: false }))
-    }
-
     setLoading(true)
     setError(false)
     setTakenSlotTime(null)
 
     try {
-      const response = await fetchSlots({ forceFail })
+      const response = await fetchSlots()
       if (!isActive()) return
 
       setData(response)
@@ -144,41 +132,34 @@ function App() {
     setTakenSlotTime(null)
   }
 
-  const handleReloadSlots = () => {
-    setBooking(null)
-    setSelectedSlotId(null)
-    void loadData()
-  }
-
   const handleBookAnother = () => {
     setBooking(null)
     setSelectedSlotId(null)
     setTakenSlotTime(null)
   }
 
+  const markSlotBooked = useCallback((slotId: string) => {
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            slots: prev.slots.map((slot) =>
+              slot.id === slotId ? { ...slot, free: false } : slot,
+            ),
+          }
+        : prev,
+    )
+  }, [])
+
   const handleSubmitBooking = async (cleaned: { name: string; phone: string }) => {
     if (!data || !selectedService || !selectedSlot) return
-
-    const forceTaken = demoOverridesRef.current.forceSlotTaken
-    if (forceTaken) {
-      setDemoOverrides((prev) => ({ ...prev, forceSlotTaken: false }))
-    }
 
     setIsSubmitting(true)
     setTakenSlotTime(null)
 
     try {
-      const bookingId = await confirmSlotBooking(selectedSlot.id, { forceTaken })
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              slots: prev.slots.map((slot) =>
-                slot.id === selectedSlot.id ? { ...slot, free: false } : slot,
-              ),
-            }
-          : prev,
-      )
+      const bookingId = await confirmSlotBooking(selectedSlot.id)
+      markSlotBooked(selectedSlot.id)
       setSelectedSlotId(null)
       setBooking({
         bookingId,
@@ -192,16 +173,7 @@ function App() {
       })
     } catch (err) {
       if (isSlotTakenError(err)) {
-        setData((prev) =>
-          prev
-            ? {
-                ...prev,
-                slots: prev.slots.map((slot) =>
-                  slot.id === selectedSlot.id ? { ...slot, free: false } : slot,
-                ),
-              }
-            : prev,
-        )
+        markSlotBooked(selectedSlot.id)
         setSelectedSlotId(null)
         setTakenSlotTime(formatTime12Hour(selectedSlot.time))
       }
@@ -301,12 +273,11 @@ function App() {
           )}
         </main>
 
-        <DemoControls
-          overrides={demoOverrides}
-          onChangeOverrides={setDemoOverrides}
-          onReloadSlots={handleReloadSlots}
-          isLoading={loading}
-        />
+        <footer className="mt-6 border-t border-[#E2E8F0] px-4 py-5 text-center">
+          <p className="text-[12px] font-medium text-[#64748B]">
+            Sunrise Repairs • Pune
+          </p>
+        </footer>
       </div>
     </div>
   )

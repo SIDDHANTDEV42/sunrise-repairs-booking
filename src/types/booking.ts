@@ -29,8 +29,3 @@ export interface BookingDetails {
   currency: string
   estimatedTotal: number
 }
-
-export interface DemoOverrides {
-  forceLoadError: boolean
-  forceSlotTaken: boolean
-}
